@@ -19,3 +19,9 @@ Choose products and quantities, then open the quote list and select retail or wh
 - Run `python3 build.py` for a standalone HTML in the dist directory. The optional first argument sets a different output path. The builder uses only the Python standard library.
 
 For static hosting, publish the homepage and its assets directory together. All paths are relative. No build command, server-side runtime, analytics, customer database or payment integration is needed for the demo. Confirm the registered business information, translations, brand artwork, inventory, pricing and order workflow before a public launch.
+
+## GitHub Pages
+
+[English](https://tuthong.shop/) · [ไทย](https://tuthong.shop/?lang=th)
+
+The [Pages workflow](.github/workflows/pages.yml) checks both languages on pushes to main and publishes only index.html and assets. The custom domain is configured in the repository’s Pages settings. The offline exporter runs separately.

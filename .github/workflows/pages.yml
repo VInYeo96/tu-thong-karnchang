@@ -1,0 +1,54 @@
+name: Verify and publish Tu Thong Karnchang
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Stage public files and test the rendered pages
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir _site
+          cp -R index.html assets _site/
+          for script in _site/assets/*.js; do node --check "$script"; done
+          for lang in en th; do
+            output="$RUNNER_TEMP/store-$lang.html"
+            google-chrome --headless --disable-gpu --dump-dom "file://$PWD/_site/index.html?lang=$lang" > "$output"
+            grep -Fq "<html lang=\"$lang\"" "$output"
+            grep -Fq 'class="product"' "$output"
+            grep -Fq 'mailto:yutththana31@gmail.com' "$output"
+            grep -Fq 'tel:+66826903201' "$output"
+          done
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: _site
+  deploy:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
